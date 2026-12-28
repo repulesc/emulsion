@@ -12,13 +12,15 @@ import type { EmulsionType, Locale } from '../../types/film';
 const LOCALES: Locale[] = ['en', 'hu', 'de', 'es'];
 
 describe('Film catalog integrity', () => {
-  it('contains 30 unique film stocks covering all 4 categories and all 9 emulsion types', () => {
-    expect(FILM_STOCKS.length).toBe(30);
+  it('contains 97 unique film stocks covering all 4 categories and all 9 emulsion types', () => {
+    expect(FILM_STOCKS.length).toBe(97);
     const ids = new Set(FILM_STOCKS.map((f) => f.id));
-    expect(ids.size).toBe(30);
+    expect(ids.size).toBe(97);
 
-    const categories = new Set(FILM_STOCKS.map((f) => f.category));
-    expect(categories.size).toBe(4);
+    expect(FILM_STOCKS.filter((f) => f.category === 'bw').length).toBe(47);
+    expect(FILM_STOCKS.filter((f) => f.category === 'color_neg').length).toBe(29);
+    expect(FILM_STOCKS.filter((f) => f.category === 'slide').length).toBe(7);
+    expect(FILM_STOCKS.filter((f) => f.category === 'cinema').length).toBe(14);
 
     const expectedEmulsions: EmulsionType[] = [
       'classic_cubic',
@@ -37,8 +39,12 @@ describe('Film catalog integrity', () => {
     }
   });
 
-  it('has complete non-empty localized copy across EN, HU, DE, ES for every stock and glossary entry', () => {
+  it('has complete, genuinely localized copy across EN, HU, DE, ES for every stock and glossary entry', () => {
     for (const film of FILM_STOCKS) {
+      expect(film.content.oneLiner.hu).not.toBe(film.content.oneLiner.en);
+      expect(film.content.oneLiner.de).not.toBe(film.content.oneLiner.en);
+      expect(film.content.oneLiner.es).not.toBe(film.content.oneLiner.en);
+
       for (const locale of LOCALES) {
         expect(film.content.oneLiner[locale].trim().length).toBeGreaterThan(10);
         expect(film.content.highlightsNote[locale].trim().length).toBeGreaterThan(10);
@@ -65,12 +71,35 @@ describe('Film catalog integrity', () => {
 });
 
 describe('Fuzzy search & ISO filter', () => {
-  it('matches aliases 5222, Double-X, Budachrome Mono, and Cinestill BwXX', () => {
+  it('matches aliases, emulsion names, and semantic chemistry/tag queries', () => {
     expect(searchFilms(FILM_STOCKS, '5222')[0]?.id).toBe('kodak-double-x-5222');
     expect(searchFilms(FILM_STOCKS, 'Double-X')[0]?.id).toBe('kodak-double-x-5222');
-    expect(searchFilms(FILM_STOCKS, 'Budachrome')[0]?.id).toBe('kodak-double-x-5222');
+    const budachromeResults = searchFilms(FILM_STOCKS, 'Budachrome');
+    expect(budachromeResults.length).toBeGreaterThanOrEqual(4);
+    expect(budachromeResults.some((f) => f.id === 'kodak-double-x-5222')).toBe(true);
     expect(searchFilms(FILM_STOCKS, 'BwXX')[0]?.id).toBe('kodak-double-x-5222');
     expect(searchFilms(FILM_STOCKS, '5219')[0]?.id).toBe('kodak-vision3-500t');
+
+    expect(searchFilms(FILM_STOCKS, 'Santacolor')[0]?.id).toBe('kodak-aerocolor-125');
+    expect(searchFilms(FILM_STOCKS, 'Acros II')[0]?.id).toBe('fuji-acros-ii');
+    expect(searchFilms(FILM_STOCKS, 'NC500')[0]?.id).toBe('orwo-wolfen-nc500');
+    expect(searchFilms(FILM_STOCKS, '5203')[0]?.id).toBe('kodak-vision3-50d');
+    expect(searchFilms(FILM_STOCKS, 'Pro 400H')[0]?.id).toBe('fuji-pro-400h');
+    expect(searchFilms(FILM_STOCKS, 'P30')[0]?.id).toBe('ferrania-p30');
+    expect(searchFilms(FILM_STOCKS, 'CMS 20')[0]?.id).toBe('adox-cms-20-ii');
+
+    const bwResults = searchFilms(FILM_STOCKS, 'b&w');
+    expect(bwResults.some((f) => f.process === 'BW')).toBe(true);
+    expect(bwResults.length).toBeGreaterThanOrEqual(47);
+
+    const remjetResults = searchFilms(FILM_STOCKS, 'remjet');
+    expect(remjetResults.length).toBeGreaterThanOrEqual(4);
+    expect(remjetResults.slice(0, 4).every((f) => f.tags.hasRemjet)).toBe(true);
+
+    const irResults = searchFilms(FILM_STOCKS, 'infrared');
+    expect(irResults.some((f) => f.id === 'rollei-infrared-400')).toBe(true);
+    expect(irResults.some((f) => f.id === 'ilford-sfx-200')).toBe(true);
+    expect(irResults.length).toBeGreaterThanOrEqual(6);
   });
 
   it('matches ISO buckets accurately', () => {

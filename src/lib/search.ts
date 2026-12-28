@@ -25,22 +25,36 @@ function scoreFilmToken(token: string, film: FilmStock): number {
   const isoStr = String(film.iso);
   const process = normalize(film.process);
   const category = normalize(film.category.replace('_', ' '));
+  const emulsion = normalize(film.emulsionType.replace(/_/g, ' '));
   const aliases = (film.aliases ?? []).map(normalize);
+
+  const semanticTags: string[] = [];
+  if (film.tags.hasRemjet) semanticTags.push('remjet');
+  if (film.emulsionType === 'extended_red') semanticTags.push('infrared', 'ir');
+  if (film.emulsionType === 'ortho') semanticTags.push('ortho', 'orthochromatic');
+  if (film.emulsionType === 'slide_reversal') semanticTags.push('slide', 'reversal', 'positive');
+  if (film.tags.isLoFi) semanticTags.push('lofi', 'experimental');
+
+  const compactToken = token.replace(/[\s\-_/&]+/g, '');
 
   if (token === isoStr || token === `iso${isoStr}`) return 110;
   if (aliases.some((a) => a === token)) return 105;
   if (name === token || fullName === token) return 100;
   if (name.startsWith(token) || fullName.startsWith(token)) return 85;
+  if (semanticTags.some((tag) => tag === token || tag === compactToken)) return 84;
   if (aliases.some((a) => a.startsWith(token))) return 82;
-  if (brand.startsWith(token) || process === token || category === token) return 75;
-  if (process.includes(token) || category.includes(token)) return 65;
+  if (brand.startsWith(token) || process === token || category === token || compactToken === process) return 75;
+  if (process.includes(token) || category.includes(token) || emulsion.includes(token)) return 65;
+  if (semanticTags.some((tag) => tag.startsWith(token) && token.length >= 2)) return 62;
   if (isoStr.startsWith(token) && token.length >= 2) return 60;
   if (name.includes(token) || fullName.includes(token)) return 55;
   if (aliases.some((a) => a.includes(token))) return 52;
   if (brand.includes(token)) return 45;
 
-  const compactTarget = `${fullName} ${aliases.join(' ')} ${process} ${isoStr}`.replace(/[\s\-_/]+/g, '');
-  const compactToken = token.replace(/[\s\-_/]+/g, '');
+  const compactTarget = `${fullName} ${aliases.join(' ')} ${process} ${category} ${emulsion} ${semanticTags.join(' ')} ${isoStr}`.replace(
+    /[\s\-_/&]+/g,
+    '',
+  );
   if (compactToken.length >= 2 && compactTarget.includes(compactToken)) return 40;
   if (compactToken.length >= 3 && isSubsequence(compactToken, compactTarget)) return 18;
 
