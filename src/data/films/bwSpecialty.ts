@@ -1,6 +1,6 @@
-import type { FilmStock } from '../../types/film';
+import type { RawFilmStock } from '../../types/film';
 
-export const BW_SPECIALTY_FILMS: FilmStock[] = [
+export const BW_SPECIALTY_FILMS: RawFilmStock[] = [
   {
     id: 'rollei-retro-400s',
     brand: 'Rollei',

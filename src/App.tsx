@@ -89,6 +89,7 @@ function AppShell() {
           onLogRoll={() =>
             setRollModalState({ open: true, initialFilmId: detailFilm.id, editingRoll: null })
           }
+          onSelectFilm={(id) => setDetailFilmId(id)}
           onClose={() => setDetailFilmId(null)}
         />
       ) : null}

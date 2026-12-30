@@ -173,6 +173,28 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
       es: 'Patrón conductor en los chasis de 35 mm que indica automáticamente la sensibilidad ISO a la cámara.',
     },
   },
+  {
+    id: 'rms',
+    term: 'RMS',
+    patterns: ['RMS'],
+    definition: {
+      en: 'Root-Mean-Square granularity measured with a microdensitometer at density 1.0 (lower number = finer film grain).',
+      hu: 'Mikrodenzitométerrel 1,0 sűrűségen mért négyzetes középértékű szemcsézettség (kisebb szám = finomabb szemcse).',
+      de: 'Diffuse RMS-Körnigkeit, gemessen mit einem Mikrodensitometer bei Dichte 1,0 (kleinerer Wert = feineres Korn).',
+      es: 'Granularidad cuadrática media medida con microdensitómetro a densidad 1,0 (menor número = grano más fino).',
+    },
+  },
+  {
+    id: 'pgi',
+    term: 'PGI',
+    patterns: ['PGI'],
+    definition: {
+      en: 'Kodak’s Print Grain Index for a 4×6" print from 35mm; 25 is near the visual threshold, higher values show more grain.',
+      hu: 'A Kodak Print Grain Indexe 35 mm-ről készült 10×15 cm-es nagyításhoz; 25 körül kezd látszani a szemcse.',
+      de: 'Kodaks Print Grain Index für einen 10×15-cm-Abzug von 35mm; ab ~25 wird Korn sichtbar, höher bedeutet gröber.',
+      es: 'Índice de grano de impresión de Kodak para copias 10×15 cm desde 35 mm; cerca de 25 empieza a percibirse el grano.',
+    },
+  },
 ];
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(

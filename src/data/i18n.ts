@@ -1,4 +1,18 @@
-import type { Locale, EmulsionType, FilmCategory } from '../types/film';
+import type {
+  BaseMaterial,
+  CoatingTier,
+  EmulsionType,
+  FilmCategory,
+  Locale,
+  Scale10,
+} from '../types/film';
+
+export function scale10Label(
+  labels: [string, string, string, string, string],
+  value: Scale10,
+): string {
+  return labels[Math.min(4, Math.max(0, Math.floor((value - 1) / 2)))];
+}
 
 export interface Translations {
   nav: {
@@ -35,9 +49,14 @@ export interface Translations {
     subtitle: (n: number) => string;
     close: string;
     needOneMore: string;
+    keyDifferencesTitle: string;
+    lineageTitle: string;
+    rebadgeTag: string;
+    sameFactoryTag: string;
     rowProfileFit: string;
     rowCameraPhysics: string;
     rowEmulsionProcess: string;
+    rowDatasheet: string;
     rowContrast: string;
     rowHighlights: string;
     rowShadows: string;
@@ -46,6 +65,17 @@ export interface Translations {
     rowSignature: string;
     rowConsensus: string;
     rowYourNote: string;
+    macroContrastLabel: string;
+    midtoneLabel: string;
+    highlightRollOffLabel: string;
+    specTrueIso: string;
+    specLatitude: string;
+    specPush: string;
+    specReciprocity: string;
+    specLabGrain: string;
+    specResolution: string;
+    specBase: string;
+    baselineNote: string;
     noPrefsSet: string;
     noCameraSet: string;
     tapHeaderHint: string;
@@ -60,8 +90,21 @@ export interface Translations {
     logRollBtn: string;
     fitTitle: string;
     cameraCheckTitle: string;
+    datasheetTitle: string;
+    specTrueIso: string;
+    specLatitudeEv: string;
+    specPushCeiling: string;
+    specReciprocity: string;
+    specBase: string;
+    specPublishedGrain: string;
+    specResolution: string;
+    lineageTitle: string;
+    siblingsLabel: string;
+    baselineNote: string;
     assessmentTitle: string;
     metricContrast: string;
+    metricMidtoneContrast: string;
+    metricHighlightSoftness: string;
     metricGrain: string;
     metricAcutance: string;
     metricShadowWeight: string;
@@ -87,11 +130,15 @@ export interface Translations {
   };
   scaleLabels: {
     contrast: [string, string, string, string, string];
+    midtoneContrast: [string, string, string, string, string];
+    highlightSoftness: [string, string, string, string, string];
     grain: [string, string, string, string, string];
     acutance: [string, string, string, string, string];
     shadowWeight: [string, string, string, string, string];
     latitude: [string, string, string, string, string];
   };
+  baseMaterials: Record<BaseMaterial, string>;
+  coatingTiers: Record<CoatingTier, string>;
   emulsionLabels: Record<EmulsionType, string>;
   categoryLabels: Record<FilmCategory, string>;
   profile: {
@@ -224,9 +271,14 @@ export const UI_COPY: Record<Locale, Translations> = {
       subtitle: (n) => `${n} selected`,
       close: 'Close',
       needOneMore: 'Add at least one more stock to compare side by side.',
+      keyDifferencesTitle: 'Key Differences',
+      lineageTitle: 'Factory & Lineage',
+      rebadgeTag: 'Rebadge / Same Coat',
+      sameFactoryTag: 'Same Factory',
       rowProfileFit: 'Profile Fit',
       rowCameraPhysics: 'Camera Check',
       rowEmulsionProcess: 'Emulsion & Process',
+      rowDatasheet: 'Datasheet',
       rowContrast: 'Contrast',
       rowHighlights: 'Highlights',
       rowShadows: 'Shadows & Blacks',
@@ -235,6 +287,17 @@ export const UI_COPY: Record<Locale, Translations> = {
       rowSignature: 'Color / Tone',
       rowConsensus: 'Consensus',
       rowYourNote: 'Your Note',
+      macroContrastLabel: 'Macro Contrast',
+      midtoneLabel: 'Midtone Sep.',
+      highlightRollOffLabel: 'Highlight Roll-Off',
+      specTrueIso: 'True EI',
+      specLatitude: 'Latitude',
+      specPush: 'Push Max',
+      specReciprocity: 'Reciprocity',
+      specLabGrain: 'Lab Grain',
+      specResolution: 'Res.',
+      specBase: 'Base',
+      baselineNote: '10-step ratings reflect a box-speed, standard-lab baseline. Blank RMS/PGI/lp/mm means not published by the manufacturer.',
       noPrefsSet: 'No preferences set.',
       noCameraSet: 'No camera set.',
       tapHeaderHint: 'Tap a film header for full specs.',
@@ -249,8 +312,21 @@ export const UI_COPY: Record<Locale, Translations> = {
       logRollBtn: '+ Log Roll',
       fitTitle: 'Fit for Your Profile',
       cameraCheckTitle: 'Your Camera Check',
+      datasheetTitle: 'Datasheet Specs',
+      specTrueIso: 'True EI',
+      specLatitudeEv: 'Latitude EV',
+      specPushCeiling: 'Clean Push',
+      specReciprocity: 'Reciprocity',
+      specBase: 'Film Base',
+      specPublishedGrain: 'Published Grain',
+      specResolution: 'Resolution',
+      lineageTitle: 'Factory & Lineage',
+      siblingsLabel: 'Related / Siblings',
+      baselineNote: 'Relative 10-step ratings assume box speed and standard lab processing.',
       assessmentTitle: 'Core Assessment',
       metricContrast: 'Contrast',
+      metricMidtoneContrast: 'Midtone Sep.',
+      metricHighlightSoftness: 'Highlight Roll-Off',
       metricGrain: 'Grain',
       metricAcutance: 'Acutance',
       metricShadowWeight: 'Shadow Weight',
@@ -276,15 +352,30 @@ export const UI_COPY: Record<Locale, Translations> = {
     },
     scaleLabels: {
       contrast: ['Very Low', 'Controlled', 'Balanced', 'Punchy', 'High / Graphic'],
+      midtoneContrast: ['Veiled', 'Soft', 'Balanced', 'Defined', 'Biting'],
+      highlightSoftness: ['Clips Fast', 'Brisk', 'Moderate', 'Soft', 'Ultra-Soft'],
       grain: ['Very Fine', 'Fine', 'Moderate', 'Pronounced', 'Heavy'],
       acutance: ['Soft', 'Smooth', 'Defined', 'Crisp', 'Razor Sharp'],
       shadowWeight: ['Thin', 'Open', 'Balanced', 'Deep', 'Dense Dmax'],
       latitude: ['Strict', 'Narrow', 'Moderate', 'Wide', 'Huge'],
     },
+    baseMaterials: {
+      acetate: 'Acetate',
+      polyester: 'Polyester (PET)',
+      estar: 'ESTAR (PET)',
+    },
+    coatingTiers: {
+      flagship: 'Flagship',
+      standard: 'Standard',
+      economy: 'Economy',
+      cinema: 'Cinema',
+      specialty: 'Specialty',
+      experimental: 'Experimental',
+    },
     emulsionLabels: {
       classic_cubic: 'Cubic Grain B&W',
       tabular_tgrain: 'T-Grain B&W',
-      chromogenic: 'Chromogenic B&W',
+      chromogenic: 'Chromogenic (C-41)',
       cinema_bw: 'Cinema B&W',
       cinema_color: 'Cinema Color Neg',
       slide_reversal: 'Color Reversal Slide',
@@ -426,9 +517,14 @@ export const UI_COPY: Record<Locale, Translations> = {
       subtitle: (n) => `${n} kiválasztva`,
       close: 'Bezárás',
       needOneMore: 'Adj hozzá még legalább egy filmet a párhuzamos összevetéshez.',
+      keyDifferencesTitle: 'Fő különbségek',
+      lineageTitle: 'Gyártó és rokonság',
+      rebadgeTag: 'Azonos bevonat / Rebadge',
+      sameFactoryTag: 'Azonos gyár',
       rowProfileFit: 'Profil illeszkedés',
       rowCameraPhysics: 'Gép ellenőrzés',
       rowEmulsionProcess: 'Emulzió és eljárás',
+      rowDatasheet: 'Adatlap',
       rowContrast: 'Kontraszt',
       rowHighlights: 'Csúcsfények',
       rowShadows: 'Árnyékok és feketék',
@@ -437,6 +533,17 @@ export const UI_COPY: Record<Locale, Translations> = {
       rowSignature: 'Szín / tónus',
       rowConsensus: 'Konszenzus',
       rowYourNote: 'Megjegyzésed',
+      macroContrastLabel: 'Fő kontraszt',
+      midtoneLabel: 'Középtónus',
+      highlightRollOffLabel: 'Csúcsfény-lefutás',
+      specTrueIso: 'Valós EI',
+      specLatitude: 'Latitude',
+      specPush: 'Push plafon',
+      specReciprocity: 'Reciprocity',
+      specLabGrain: 'Gyári szemcse',
+      specResolution: 'Felbontás',
+      specBase: 'Hordozó',
+      baselineNote: 'A 10 fokozatú skála Box Speed és szabványos labor alapérték. Üres RMS/PGI/lp/mm azt jelzi, hogy a gyártó nem közli.',
       noPrefsSet: 'Nincs beállított preferencia.',
       noCameraSet: 'Nincs megadott fényképezőgép.',
       tapHeaderHint: 'Koppints a filmnévre a teljes adatlaphoz.',
@@ -451,8 +558,21 @@ export const UI_COPY: Record<Locale, Translations> = {
       logRollBtn: '+ Tekercs naplózása',
       fitTitle: 'Illeszkedés a profilodhoz',
       cameraCheckTitle: 'Fényképezőgép ellenőrzés',
+      datasheetTitle: 'Adatlap értékek',
+      specTrueIso: 'Valós EI',
+      specLatitudeEv: 'Latitude EV',
+      specPushCeiling: 'Tiszta Push',
+      specReciprocity: 'Reciprocity',
+      specBase: 'Filmhordozó',
+      specPublishedGrain: 'Gyári szemcse',
+      specResolution: 'Felbontás',
+      lineageTitle: 'Gyártó és rokonság',
+      siblingsLabel: 'Testvérfilmek',
+      baselineNote: 'A 10 fokozatú relatív skála Box Speed és szabványos laborhívást feltételez.',
       assessmentTitle: 'Alap értékelés',
       metricContrast: 'Kontraszt',
+      metricMidtoneContrast: 'Középtónus',
+      metricHighlightSoftness: 'Csúcsfény-lefutás',
       metricGrain: 'Szemcse',
       metricAcutance: 'Acutance',
       metricShadowWeight: 'Árnyék súly',
@@ -478,15 +598,30 @@ export const UI_COPY: Record<Locale, Translations> = {
     },
     scaleLabels: {
       contrast: ['Nagyon alacsony', 'Visszafogott', 'Kiegyensúlyozott', 'Markáns', 'Magas / grafikus'],
+      midtoneContrast: ['Fátyolos', 'Lágy', 'Kiegyensúlyozott', 'Határozott', 'Éles'],
+      highlightSoftness: ['Gyorsan kiég', 'Keményebb', 'Közepes', 'Lágy', 'Extra lágy'],
       grain: ['Nagyon finom', 'Finom', 'Közepes', 'Jól látható', 'Durva'],
       acutance: ['Lágy', 'Simább', 'Határozott', 'Éles', 'Borotvaéles'],
       shadowWeight: ['Vékony', 'Nyitott', 'Kiegyensúlyozott', 'Mély', 'Sűrű Dmax'],
       latitude: ['Szigorú', 'Szűk', 'Közepes', 'Széles', 'Óriási'],
     },
+    baseMaterials: {
+      acetate: 'Acetát',
+      polyester: 'Poliészter (PET)',
+      estar: 'ESTAR (PET)',
+    },
+    coatingTiers: {
+      flagship: 'Zászlóshajó',
+      standard: 'Standard',
+      economy: 'Gazdaságos',
+      cinema: 'Mozifilm',
+      specialty: 'Speciális',
+      experimental: 'Kísérleti',
+    },
     emulsionLabels: {
       classic_cubic: 'Cubic Grain FF',
       tabular_tgrain: 'T-Grain FF',
-      chromogenic: 'Kromogén FF',
+      chromogenic: 'Kromogén (C-41)',
       cinema_bw: 'Mozifilm FF',
       cinema_color: 'Mozifilm színes neg.',
       slide_reversal: 'Színes diafilm',
@@ -628,9 +763,14 @@ export const UI_COPY: Record<Locale, Translations> = {
       subtitle: (n) => `${n} ausgewählt`,
       close: 'Schließen',
       needOneMore: 'Mindestens einen weiteren Film für den Vergleich hinzufügen.',
+      keyDifferencesTitle: 'Wichtigste Unterschiede',
+      lineageTitle: 'Hersteller & Verwandtschaft',
+      rebadgeTag: 'Rebadge / Gleicher Guss',
+      sameFactoryTag: 'Gleiches Werk',
       rowProfileFit: 'Profil-Passung',
       rowCameraPhysics: 'Kamera-Check',
       rowEmulsionProcess: 'Emulsion & Prozess',
+      rowDatasheet: 'Datenblatt',
       rowContrast: 'Kontrast',
       rowHighlights: 'Lichter',
       rowShadows: 'Schatten & Schwarz',
@@ -639,6 +779,17 @@ export const UI_COPY: Record<Locale, Translations> = {
       rowSignature: 'Farbe / Ton',
       rowConsensus: 'Konsens',
       rowYourNote: 'Deine Notiz',
+      macroContrastLabel: 'Makrokontrast',
+      midtoneLabel: 'Mitteltöne',
+      highlightRollOffLabel: 'Lichterabfall',
+      specTrueIso: 'Reale EI',
+      specLatitude: 'Latitude',
+      specPush: 'Push-Limit',
+      specReciprocity: 'Reciprocity',
+      specLabGrain: 'Laborkorn',
+      specResolution: 'Auflös.',
+      specBase: 'Träger',
+      baselineNote: 'Die 10-Stufen-Skala zeigt Box Speed im Standardlabor. Leeres RMS/PGI/lp/mm heißt: vom Hersteller nicht veröffentlicht.',
       noPrefsSet: 'Keine Präferenzen gesetzt.',
       noCameraSet: 'Keine Kamera gesetzt.',
       tapHeaderHint: 'Spaltenkopf tippen für volle Daten.',
@@ -653,8 +804,21 @@ export const UI_COPY: Record<Locale, Translations> = {
       logRollBtn: '+ Film erfassen',
       fitTitle: 'Passung zu deinem Profil',
       cameraCheckTitle: 'Dein Kamera-Check',
+      datasheetTitle: 'Datenblatt-Werte',
+      specTrueIso: 'Reale EI',
+      specLatitudeEv: 'Latitude EV',
+      specPushCeiling: 'Sauberer Push',
+      specReciprocity: 'Reciprocity',
+      specBase: 'Filmträger',
+      specPublishedGrain: 'Hersteller-Korn',
+      specResolution: 'Auflösung',
+      lineageTitle: 'Hersteller & Verwandtschaft',
+      siblingsLabel: 'Verwandte Filme',
+      baselineNote: 'Relative 10-Stufen-Werte bei Box Speed und Standardentwicklung.',
       assessmentTitle: 'Kernbewertung',
       metricContrast: 'Kontrast',
+      metricMidtoneContrast: 'Mitteltöne',
+      metricHighlightSoftness: 'Lichterabfall',
       metricGrain: 'Korn',
       metricAcutance: 'Acutance',
       metricShadowWeight: 'Schattengewicht',
@@ -680,15 +844,30 @@ export const UI_COPY: Record<Locale, Translations> = {
     },
     scaleLabels: {
       contrast: ['Sehr flach', 'Kontrolliert', 'Ausgewogen', 'Kräftig', 'Hoch / grafisch'],
+      midtoneContrast: ['Verhangen', 'Weich', 'Ausgewogen', 'Definiert', 'Bissig'],
+      highlightSoftness: ['Reißt ab', 'Knackig', 'Mittel', 'Weich', 'Ultraweich'],
       grain: ['Sehr fein', 'Fein', 'Mittel', 'Deutlich', 'Grob'],
       acutance: ['Weich', 'Sanft', 'Definiert', 'Knackig', 'Rasiermesserscharf'],
       shadowWeight: ['Dünn', 'Offen', 'Ausgewogen', 'Tief', 'Dichtes Dmax'],
       latitude: ['Streng', 'Eng', 'Mittel', 'Weit', 'Enorm'],
     },
+    baseMaterials: {
+      acetate: 'Acetat',
+      polyester: 'Polyester (PET)',
+      estar: 'ESTAR (PET)',
+    },
+    coatingTiers: {
+      flagship: 'Flaggschiff',
+      standard: 'Standard',
+      economy: 'Einstieg',
+      cinema: 'Kino',
+      specialty: 'Spezial',
+      experimental: 'Experimentell',
+    },
     emulsionLabels: {
       classic_cubic: 'Cubic Grain SW',
       tabular_tgrain: 'T-Grain SW',
-      chromogenic: 'Chromogen SW',
+      chromogenic: 'Chromogen (C-41)',
       cinema_bw: 'Kino-SW',
       cinema_color: 'Kino-Farbnegativ',
       slide_reversal: 'Farbdiafilm',
@@ -830,9 +1009,14 @@ export const UI_COPY: Record<Locale, Translations> = {
       subtitle: (n) => `${n} seleccionadas`,
       close: 'Cerrar',
       needOneMore: 'Añade al menos otra película para comparar lado a lado.',
+      keyDifferencesTitle: 'Diferencias clave',
+      lineageTitle: 'Fábrica y origen',
+      rebadgeTag: 'Rebadge / Misma emulsión',
+      sameFactoryTag: 'Misma fábrica',
       rowProfileFit: 'Ajuste al perfil',
       rowCameraPhysics: 'Revisión cámara',
       rowEmulsionProcess: 'Emulsión y proceso',
+      rowDatasheet: 'Ficha técnica',
       rowContrast: 'Contraste',
       rowHighlights: 'Altas luces',
       rowShadows: 'Sombras y negros',
@@ -841,6 +1025,17 @@ export const UI_COPY: Record<Locale, Translations> = {
       rowSignature: 'Color / tono',
       rowConsensus: 'Consenso',
       rowYourNote: 'Tu nota',
+      macroContrastLabel: 'Macrocontraste',
+      midtoneLabel: 'Medios tonos',
+      highlightRollOffLabel: 'Transición luces',
+      specTrueIso: 'EI real',
+      specLatitude: 'Latitude',
+      specPush: 'Tope Push',
+      specReciprocity: 'Reciprocity',
+      specLabGrain: 'Grano lab.',
+      specResolution: 'Res.',
+      specBase: 'Base',
+      baselineNote: 'Escala de 10 puntos a Box Speed y revelado estándar. RMS/PGI/lp/mm vacío indica que el fabricante no lo publica.',
       noPrefsSet: 'Sin preferencias activas.',
       noCameraSet: 'Sin cámara configurada.',
       tapHeaderHint: 'Toca un título para ver la ficha completa.',
@@ -855,8 +1050,21 @@ export const UI_COPY: Record<Locale, Translations> = {
       logRollBtn: '+ Registrar',
       fitTitle: 'Ajuste a tu perfil',
       cameraCheckTitle: 'Chequeo de cámara',
+      datasheetTitle: 'Datos de ficha',
+      specTrueIso: 'EI real',
+      specLatitudeEv: 'Latitude EV',
+      specPushCeiling: 'Push limpio',
+      specReciprocity: 'Reciprocity',
+      specBase: 'Base',
+      specPublishedGrain: 'Grano publicado',
+      specResolution: 'Resolución',
+      lineageTitle: 'Fábrica y origen',
+      siblingsLabel: 'Relacionadas',
+      baselineNote: 'Valores relativos de 10 puntos a Box Speed y revelado estándar.',
       assessmentTitle: 'Evaluación base',
       metricContrast: 'Contraste',
+      metricMidtoneContrast: 'Medios tonos',
+      metricHighlightSoftness: 'Transición luces',
       metricGrain: 'Grano',
       metricAcutance: 'Acutance',
       metricShadowWeight: 'Peso en sombras',
@@ -882,15 +1090,30 @@ export const UI_COPY: Record<Locale, Translations> = {
     },
     scaleLabels: {
       contrast: ['Muy bajo', 'Controlado', 'Equilibrado', 'Marcado', 'Alto / gráfico'],
+      midtoneContrast: ['Velado', 'Suave', 'Equilibrado', 'Definido', 'Mordiente'],
+      highlightSoftness: ['Recorta rápido', 'Ágil', 'Moderada', 'Suave', 'Ultrasuave'],
       grain: ['Muy fino', 'Fino', 'Moderado', 'Pronunciado', 'Grueso'],
       acutance: ['Suave', 'Fina', 'Definida', 'Nítida', 'Muy nítida'],
       shadowWeight: ['Fina', 'Abierta', 'Equilibrada', 'Profunda', 'Dmax denso'],
       latitude: ['Estricta', 'Estrecha', 'Moderada', 'Amplia', 'Enorme'],
     },
+    baseMaterials: {
+      acetate: 'Acetato',
+      polyester: 'Poliéster (PET)',
+      estar: 'ESTAR (PET)',
+    },
+    coatingTiers: {
+      flagship: 'Tope gama',
+      standard: 'Estándar',
+      economy: 'Económica',
+      cinema: 'Cine',
+      specialty: 'Especial',
+      experimental: 'Experimental',
+    },
     emulsionLabels: {
       classic_cubic: 'Cubic Grain B/N',
       tabular_tgrain: 'T-Grain B/N',
-      chromogenic: 'Cromogénica B/N',
+      chromogenic: 'Cromogénica (C-41)',
       cinema_bw: 'Cine B/N',
       cinema_color: 'Neg. color cine',
       slide_reversal: 'Diapositiva color',

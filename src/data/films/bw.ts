@@ -1,6 +1,6 @@
-import type { FilmStock } from '../../types/film';
+import type { RawFilmStock } from '../../types/film';
 
-export const BW_FILMS: FilmStock[] = [
+export const BW_FILMS: RawFilmStock[] = [
   {
     id: 'kodak-trix-400',
     brand: 'Kodak',
@@ -512,10 +512,10 @@ export const BW_FILMS: FilmStock[] = [
           es: 'Buen Push / Pull hasta EI 800–1600 conservando su estructura contenida.',
         },
         reciprocity: {
-          en: 'Better Reciprocity than classic cubic 400 emulsions, moderate adjustment past 1 s.',
-          hu: 'Kedvezőbb Reciprocity viselkedés a klasszikus 400-asnál, mérsékelt korrekció 1 mp felett.',
-          de: 'Besseres Reciprocity-Verhalten als klassische 400er; mäßige Korrektur ab 1 s.',
-          es: 'Mejor Reciprocity que las clásicas 400; ajuste moderado pasado 1 s.',
+          en: 'Steeper Reciprocity failure than classic cubic 400 stocks (Harman exponent p = 1.41 past 1 s, steeper than HP5 Plus at 1.31).',
+          hu: 'Meredekebb Reciprocity romlás a klasszikus 400-as filmeknél (Harman kitevő p = 1,41 1 mp felett, nagyobb mint a HP5 Plus 1,31-e).',
+          de: 'Stärkerer Reciprocity-Effekt als bei klassischen 400ern (Harman-Exponent p = 1,41 ab 1 s, steiler als HP5 Plus mit 1,31).',
+          es: 'Reciprocity más pronunciada que en clásicas 400 (exponente Harman p = 1,41 desde 1 s, mayor que HP5 Plus con 1,31).',
         },
         quirksAndTips: {
           en: 'Standard DX Code 400. Slightly sensitive to over-development; keep agitation consistent.',

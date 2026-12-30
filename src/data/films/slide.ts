@@ -1,6 +1,6 @@
-import type { FilmStock } from '../../types/film';
+import type { RawFilmStock } from '../../types/film';
 
-export const SLIDE_FILMS: FilmStock[] = [
+export const SLIDE_FILMS: RawFilmStock[] = [
   {
     id: 'kodak-ektachrome-e100',
     brand: 'Kodak',

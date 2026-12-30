@@ -2,14 +2,24 @@ import { describe, expect, it } from 'bun:test';
 import { FILM_BY_ID, FILM_STOCKS } from '../../data/films';
 import { GLOSSARY_ENTRIES } from '../../data/glossary';
 import { evaluateCameraPhysics } from '../cameraPhysics';
+import { analyzeComparison } from '../compareInsights';
 import { evaluateFilmFit } from '../matching';
 import { getFilmRecall } from '../recall';
 import { matchesIsoBucket, searchFilms } from '../search';
 import { validatePersistedState } from '../storage/localProvider';
 import { DEFAULT_CAMERA, DEFAULT_PREFERENCES, createInitialState } from '../../types/user';
-import type { EmulsionType, Locale } from '../../types/film';
+import type { EmulsionType, FilmMetrics10, Locale } from '../../types/film';
 
 const LOCALES: Locale[] = ['en', 'hu', 'de', 'es'];
+const METRIC_KEYS: (keyof FilmMetrics10)[] = [
+  'contrast',
+  'midtoneContrast',
+  'highlightSoftness',
+  'shadowWeight',
+  'grainSize',
+  'acutance',
+  'latitude',
+];
 
 describe('Film catalog integrity', () => {
   it('contains 97 unique film stocks covering all 4 categories and all 9 emulsion types', () => {
@@ -39,6 +49,49 @@ describe('Film catalog integrity', () => {
     }
   });
 
+  it('has complete Scale10 calibration, valid datasheet specs, and valid sibling lineage for all 97 stocks', () => {
+    for (const film of FILM_STOCKS) {
+      for (const key of METRIC_KEYS) {
+        const val = film.metrics[key];
+        expect(Number.isInteger(val)).toBe(true);
+        expect(val).toBeGreaterThanOrEqual(1);
+        expect(val).toBeLessThanOrEqual(10);
+      }
+
+      expect(film.datasheet.trueIso.trim().length).toBeGreaterThan(2);
+      expect(film.datasheet.trueIsoValue).toBeGreaterThan(0);
+      expect(film.datasheet.latitudeEv.trim().length).toBeGreaterThan(2);
+      expect(film.datasheet.pushMaxStops).toBeGreaterThanOrEqual(0);
+      expect(film.datasheet.pushMaxLabel.trim().length).toBeGreaterThan(2);
+      expect(film.datasheet.reciprocity.trim().length).toBeGreaterThan(2);
+      expect([1, 2, 3, 4]).toContain(film.datasheet.reciprocityRank);
+
+      expect(film.lineage.manufacturer.trim().length).toBeGreaterThan(2);
+      if (film.lineage.siblingIds) {
+        for (const sibId of film.lineage.siblingIds) {
+          expect(sibId).not.toBe(film.id);
+          expect(FILM_BY_ID[sibId]).toBeDefined();
+        }
+      }
+      if (film.lineage.note) {
+        for (const locale of LOCALES) {
+          expect(film.lineage.note[locale].trim().length).toBeGreaterThan(10);
+        }
+      }
+    }
+
+    // Factual reciprocity verification for Ilford Delta 400 (Harman Dec 2023 chart: p = 1.41)
+    expect(FILM_BY_ID['ilford-delta-400'].datasheet.reciprocity).toContain('1.41');
+    expect(FILM_BY_ID['ilford-delta-400'].content.deepDive.reciprocity.en).toContain('1.41');
+
+    // Never fabricate RMS/PGI on manufacturers that don't publish them
+    expect(FILM_BY_ID['ilford-hp5-plus'].datasheet.publishedGrain).toBeUndefined();
+    expect(FILM_BY_ID['kentmere-pan-400'].datasheet.publishedGrain).toBeUndefined();
+    expect(FILM_BY_ID['fuji-200'].datasheet.publishedGrain).toBeUndefined();
+    expect(FILM_BY_ID['kodak-trix-400'].datasheet.publishedGrain).toBe('RMS 17');
+    expect(FILM_BY_ID['kodak-portra-400'].datasheet.publishedGrain).toBe('PGI 37');
+  });
+
   it('has complete, genuinely localized copy across EN, HU, DE, ES for every stock and glossary entry', () => {
     for (const film of FILM_STOCKS) {
       expect(film.content.oneLiner.hu).not.toBe(film.content.oneLiner.en);
@@ -61,12 +114,53 @@ describe('Film catalog integrity', () => {
       }
     }
 
-    expect(GLOSSARY_ENTRIES.length).toBe(15);
+    expect(GLOSSARY_ENTRIES.length).toBe(17);
     for (const g of GLOSSARY_ENTRIES) {
       for (const locale of LOCALES) {
         expect(g.definition[locale].trim().length).toBeGreaterThan(15);
       }
     }
+  });
+});
+
+describe('Comparison tie-breaker & lineage engine', () => {
+  it('separates Harman 400 family clearly and triggers rebadge + same-factory alerts', () => {
+    const hp5 = FILM_BY_ID['ilford-hp5-plus'];
+    const kentmere = FILM_BY_ID['kentmere-pan-400'];
+    const pan400 = FILM_BY_ID['ilford-pan-400'];
+    const apx400 = FILM_BY_ID['agfaphoto-apx-400'];
+
+    // HP5 Plus must stand clearly above economy cousins
+    expect(hp5.metrics.midtoneContrast).toBeGreaterThan(kentmere.metrics.midtoneContrast);
+    expect(hp5.metrics.midtoneContrast).toBeGreaterThan(pan400.metrics.midtoneContrast);
+    expect(hp5.metrics.latitude).toBeGreaterThan(kentmere.metrics.latitude);
+    expect(hp5.metrics.latitude).toBeGreaterThan(pan400.metrics.latitude);
+    expect(hp5.metrics.grainSize).toBeLessThan(kentmere.metrics.grainSize);
+    expect(hp5.metrics.grainSize).toBeLessThan(pan400.metrics.grainSize);
+    expect(hp5.datasheet.pushMaxStops).toBeGreaterThan(kentmere.datasheet.pushMaxStops);
+    expect(hp5.datasheet.pushMaxStops).toBeGreaterThan(pan400.datasheet.pushMaxStops);
+
+    // Kentmere 400 vs Ilford Pan 400 are distinct profiles
+    expect(JSON.stringify(pan400.metrics)).not.toBe(JSON.stringify(kentmere.metrics));
+
+    const analysis = analyzeComparison([hp5, kentmere, pan400, apx400]);
+
+    const rebadgeAlert = analysis.alerts.find((a) => a.type === 'rebadge');
+    expect(rebadgeAlert).toBeDefined();
+    expect(rebadgeAlert?.filmIds).toContain('kentmere-pan-400');
+    expect(rebadgeAlert?.filmIds).toContain('agfaphoto-apx-400');
+    expect(rebadgeAlert?.text.en).toContain('120');
+
+    const factoryAlert = analysis.alerts.find((a) => a.type === 'same_factory');
+    expect(factoryAlert).toBeDefined();
+    expect(factoryAlert?.manufacturer).toContain('Harman');
+    expect(factoryAlert?.text.en).toContain('HP5 Plus');
+
+    const diffKeys = analysis.differences.map((d) => d.key);
+    expect(diffKeys).toContain('push');
+    expect(diffKeys).toContain('midtone');
+    expect(diffKeys).toContain('grain');
+    expect(diffKeys).toContain('formats');
   });
 });
 
@@ -130,6 +224,15 @@ describe('Deterministic preference matching', () => {
     expect(portraFit.tier).toBe('strong');
     expect(phoenixFit.tier).toBe('caution');
     expect(phoenixFit.cons.length).toBeGreaterThan(0);
+  });
+
+  it('differentiates low-contrast vs high-contrast stocks on Scale10', () => {
+    const lowPrefs = { ...DEFAULT_PREFERENCES, contrast: 'low' as const };
+    const hp5Fit = evaluateFilmFit(FILM_BY_ID['ilford-hp5-plus'], lowPrefs);
+    const triXFit = evaluateFilmFit(FILM_BY_ID['kodak-trix-400'], lowPrefs);
+    expect(hp5Fit.score).toBeGreaterThan(triXFit.score);
+    expect(hp5Fit.pros.some((p) => p.en.includes('/10'))).toBe(true);
+    expect(triXFit.cons.some((c) => c.en.includes('/10'))).toBe(true);
   });
 });
 

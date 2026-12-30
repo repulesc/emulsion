@@ -1,6 +1,6 @@
-import type { FilmStock } from '../../types/film';
+import type { RawFilmStock } from '../../types/film';
 
-export const CINEMA_FILMS: FilmStock[] = [
+export const CINEMA_FILMS: RawFilmStock[] = [
   {
     id: 'kodak-double-x-5222',
     brand: 'Kodak',

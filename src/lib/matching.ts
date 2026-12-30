@@ -39,96 +39,100 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
   const m = film.metrics;
   const t = film.tags;
 
-  // Contrast
+  // Contrast (Scale10)
   if (prefs.contrast === 'low') {
-    if (m.contrast <= 2) {
+    if (m.contrast <= 4) {
       score += 2;
       pros.push({
-        en: 'Low, controlled native contrast',
-        hu: 'Alacsony, kontrollált alapkontraszt',
-        de: 'Niedriger, kontrollierter Grundkontrast',
-        es: 'Contraste nativo bajo y controlado',
+        en: `Low, controlled native contrast (${m.contrast}/10)`,
+        hu: `Alacsony, kontrollált alapkontraszt (${m.contrast}/10)`,
+        de: `Niedriger, kontrollierter Grundkontrast (${m.contrast}/10)`,
+        es: `Contraste nativo bajo y controlado (${m.contrast}/10)`,
       });
-    } else if (m.contrast === 3) {
+    } else if (m.contrast <= 6) {
       score += 0;
     } else {
       score -= 2;
       cons.push({
-        en: `Punchy native contrast (${m.contrast}/5)`,
-        hu: `Erős alapkontraszt (${m.contrast}/5)`,
-        de: `Kräftiger Grundkontrast (${m.contrast}/5)`,
-        es: `Contraste nativo elevado (${m.contrast}/5)`,
+        en: `Punchy native contrast (${m.contrast}/10)`,
+        hu: `Erős alapkontraszt (${m.contrast}/10)`,
+        de: `Kräftiger Grundkontrast (${m.contrast}/10)`,
+        es: `Contraste nativo elevado (${m.contrast}/10)`,
       });
     }
   } else if (prefs.contrast === 'balanced') {
-    if (m.contrast === 3) {
+    if (m.contrast >= 5 && m.contrast <= 6) {
       score += 2;
       pros.push({
-        en: 'Balanced midtone contrast (3/5)',
-        hu: 'Kiegyensúlyozott kontraszt (3/5)',
-        de: 'Ausgewogener Kontrast (3/5)',
-        es: 'Contraste equilibrado (3/5)',
+        en: `Balanced native contrast (${m.contrast}/10)`,
+        hu: `Kiegyensúlyozott kontraszt (${m.contrast}/10)`,
+        de: `Ausgewogener Kontrast (${m.contrast}/10)`,
+        es: `Contraste equilibrado (${m.contrast}/10)`,
       });
-    } else if (m.contrast === 2 || m.contrast === 4) {
+    } else if (m.contrast === 4 || m.contrast === 7) {
       score += 1;
     } else {
       score -= 1;
       cons.push({
-        en: m.contrast === 1
-          ? 'Very flat native curve (1/5)'
-          : 'Graphic high contrast (5/5)',
-        hu: m.contrast === 1
-          ? 'Nagyon lapos alapgörbe (1/5)'
-          : 'Grafikus, erős kontraszt (5/5)',
-        de: m.contrast === 1
-          ? 'Sehr flache Grundkurve (1/5)'
-          : 'Grafischer Hochkontrast (5/5)',
-        es: m.contrast === 1
-          ? 'Curva muy plana (1/5)'
-          : 'Contraste gráfico extremo (5/5)',
+        en:
+          m.contrast <= 3
+            ? `Very flat native curve (${m.contrast}/10)`
+            : `Graphic high contrast (${m.contrast}/10)`,
+        hu:
+          m.contrast <= 3
+            ? `Nagyon lapos alapgörbe (${m.contrast}/10)`
+            : `Grafikus, erős kontraszt (${m.contrast}/10)`,
+        de:
+          m.contrast <= 3
+            ? `Sehr flache Grundkurve (${m.contrast}/10)`
+            : `Grafischer Hochkontrast (${m.contrast}/10)`,
+        es:
+          m.contrast <= 3
+            ? `Curva muy plana (${m.contrast}/10)`
+            : `Contraste gráfico extremo (${m.contrast}/10)`,
       });
     }
   } else if (prefs.contrast === 'high') {
-    if (m.contrast >= 4) {
+    if (m.contrast >= 7) {
       score += 2;
       pros.push({
-        en: `High, assertive contrast (${m.contrast}/5)`,
-        hu: `Határozott, magas kontraszt (${m.contrast}/5)`,
-        de: `Starker, knackiger Kontrast (${m.contrast}/5)`,
-        es: `Contraste alto y contundente (${m.contrast}/5)`,
+        en: `High, assertive contrast (${m.contrast}/10)`,
+        hu: `Határozott, magas kontraszt (${m.contrast}/10)`,
+        de: `Starker, knackiger Kontrast (${m.contrast}/10)`,
+        es: `Contraste alto y contundente (${m.contrast}/10)`,
       });
-    } else if (m.contrast <= 2) {
+    } else if (m.contrast <= 4) {
       score -= 2;
       cons.push({
-        en: 'Flat base curve needs added contrast',
-        hu: 'Lapos alapgörbe, utólagos kontrasztot kér',
-        de: 'Flache Grundkurve benötigt Nachbearbeitung',
-        es: 'Curva plana que pide contraste adicional',
+        en: `Flat base curve needs added contrast (${m.contrast}/10)`,
+        hu: `Lapos alapgörbe, utólagos kontrasztot kér (${m.contrast}/10)`,
+        de: `Flache Grundkurve benötigt Nachbearbeitung (${m.contrast}/10)`,
+        es: `Curva plana que pide contraste adicional (${m.contrast}/10)`,
       });
     }
   }
 
-  // Highlights
+  // Highlights (Scale10)
   if (prefs.highlights === 'soft') {
-    if (m.highlightSoftness >= 4) {
+    if (m.highlightSoftness >= 7) {
       score += 2;
       pros.push({
-        en: 'Soft, protected highlight roll-off',
-        hu: 'Lágy, védett csúcsfény-lefutás',
-        de: 'Weicher, geschützter Lichterabfall',
-        es: 'Transición de altas luces suave y protegida',
+        en: `Soft, protected highlight roll-off (${m.highlightSoftness}/10)`,
+        hu: `Lágy, védett csúcsfény-lefutás (${m.highlightSoftness}/10)`,
+        de: `Weicher, geschützter Lichterabfall (${m.highlightSoftness}/10)`,
+        es: `Transición de altas luces suave y protegida (${m.highlightSoftness}/10)`,
       });
-    } else if (m.highlightSoftness <= 2) {
+    } else if (m.highlightSoftness <= 4) {
       score -= 2;
       cons.push({
-        en: 'Highlights clip quickly when pushed',
-        hu: 'A csúcsfények gyorsabban kiéghetnek',
-        de: 'Lichter brennen schneller aus',
-        es: 'Las altas luces recortan pronto',
+        en: `Highlights clip quickly when pushed (${m.highlightSoftness}/10)`,
+        hu: `A csúcsfények gyorsabban kiéghetnek (${m.highlightSoftness}/10)`,
+        de: `Lichter brennen schneller aus (${m.highlightSoftness}/10)`,
+        es: `Las altas luces recortan pronto (${m.highlightSoftness}/10)`,
       });
     }
   } else if (prefs.highlights === 'crisp') {
-    if (m.highlightSoftness <= 3 && m.contrast >= 3) {
+    if (m.highlightSoftness <= 6 && m.contrast >= 6) {
       score += 2;
       pros.push({
         en: 'Crisp, lively highlight separation',
@@ -136,7 +140,7 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: 'Klare, brillante Lichtertrennung',
         es: 'Separación nítida y viva en altas luces',
       });
-    } else if (m.highlightSoftness === 5 && m.contrast <= 2) {
+    } else if (m.highlightSoftness >= 9 && m.contrast <= 4) {
       score -= 1;
       cons.push({
         en: 'Very soft highlights may feel restrained',
@@ -147,27 +151,27 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
     }
   }
 
-  // Shadows
+  // Shadows (Scale10)
   if (prefs.shadows === 'deep') {
-    if (m.shadowWeight >= 4) {
+    if (m.shadowWeight >= 7) {
       score += 2;
       pros.push({
-        en: 'Deep, sculptural shadow density',
-        hu: 'Mély, súlyos árnyéksűrűség',
-        de: 'Tiefe, dichte Schattenzeichnung',
-        es: 'Sombras profundas y densas',
+        en: `Deep, sculptural shadow density (${m.shadowWeight}/10)`,
+        hu: `Mély, súlyos árnyéksűrűség (${m.shadowWeight}/10)`,
+        de: `Tiefe, dichte Schattenzeichnung (${m.shadowWeight}/10)`,
+        es: `Sombras profundas y densas (${m.shadowWeight}/10)`,
       });
-    } else if (m.shadowWeight <= 2) {
+    } else if (m.shadowWeight <= 4) {
       score -= 2;
       cons.push({
-        en: 'Open/light blacks at Box Speed',
-        hu: 'Nyitottabb, világosabb feketék Box Speed-en',
-        de: 'Offene, eher helle Tiefen bei Box Speed',
-        es: 'Negros abiertos a Box Speed',
+        en: `Open/light blacks at Box Speed (${m.shadowWeight}/10)`,
+        hu: `Nyitottabb, világosabb feketék Box Speed-en (${m.shadowWeight}/10)`,
+        de: `Offene, eher helle Tiefen bei Box Speed (${m.shadowWeight}/10)`,
+        es: `Negros abiertos a Box Speed (${m.shadowWeight}/10)`,
       });
     }
   } else if (prefs.shadows === 'open') {
-    if (m.shadowWeight <= 3 && m.latitude >= 4) {
+    if (m.shadowWeight <= 5 && m.latitude >= 7) {
       score += 2;
       pros.push({
         en: 'Open, forgiving shadow detail',
@@ -175,20 +179,20 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: 'Offene, detailreiche Schatten',
         es: 'Sombras abiertas con buen detalle',
       });
-    } else if (m.shadowWeight >= 5) {
+    } else if (m.shadowWeight >= 9) {
       score -= 2;
       cons.push({
-        en: 'Dense shadows drop off steeply',
-        hu: 'A sűrű feketék gyorsan bebukhatnak',
-        de: 'Dichte Schwärzen kippen rasch ab',
-        es: 'Negros muy densos que cierran rápido',
+        en: `Dense shadows drop off steeply (${m.shadowWeight}/10)`,
+        hu: `A sűrű feketék gyorsan bebukhatnak (${m.shadowWeight}/10)`,
+        de: `Dichte Schwärzen kippen rasch ab (${m.shadowWeight}/10)`,
+        es: `Negros muy densos que cierran rápido (${m.shadowWeight}/10)`,
       });
     }
   }
 
-  // Texture / Acutance
+  // Texture / Acutance (Scale10)
   if (prefs.texture === 'organic') {
-    if (t.isOrganic && m.acutance <= 3) {
+    if (t.isOrganic && m.acutance <= 6) {
       score += 2;
       pros.push({
         en: 'Organic texture with softer Acutance',
@@ -196,7 +200,7 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: 'Organische Textur mit weicherer Acutance',
         es: 'Textura orgánica con Acutance más suave',
       });
-    } else if (t.isOrganic && m.acutance === 4) {
+    } else if (t.isOrganic && m.acutance <= 8) {
       score += 1;
       pros.push({
         en: 'Classic organic character',
@@ -204,17 +208,17 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: 'Klassisch organischer Charakter',
         es: 'Carácter orgánico clásico',
       });
-    } else if (t.isClinical || m.acutance === 5) {
+    } else if (t.isClinical || m.acutance >= 9) {
       score -= 2;
       cons.push({
-        en: 'Clinical sharpness and crisp Acutance',
-        hu: 'Klinikai élesség és kemény Acutance',
-        de: 'Klinische Schärfe und harte Acutance',
-        es: 'Nitidez clínica y Acutance muy marcada',
+        en: `Clinical sharpness and crisp Acutance (${m.acutance}/10)`,
+        hu: `Klinikai élesség és kemény Acutance (${m.acutance}/10)`,
+        de: `Klinische Schärfe und harte Acutance (${m.acutance}/10)`,
+        es: `Nitidez clínica y Acutance muy marcada (${m.acutance}/10)`,
       });
     }
   } else if (prefs.texture === 'fine_crisp') {
-    if (m.grainSize <= 2 && m.acutance >= 4) {
+    if (m.grainSize <= 4 && m.acutance >= 7) {
       score += 2;
       pros.push({
         en: 'Fine grain with razor-crisp Acutance',
@@ -222,31 +226,31 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: 'Feines Korn mit knackiger Acutance',
         es: 'Grano fino y Acutance muy nítida',
       });
-    } else if (m.grainSize >= 4) {
+    } else if (m.grainSize >= 7) {
       score -= 2;
       cons.push({
-        en: `Prominent visible grain (${m.grainSize}/5)`,
-        hu: `Jól látható, markáns szemcse (${m.grainSize}/5)`,
-        de: `Deutlich sichtbares Korn (${m.grainSize}/5)`,
-        es: `Grano claramente visible (${m.grainSize}/5)`,
+        en: `Prominent visible grain (${m.grainSize}/10)`,
+        hu: `Jól látható, markáns szemcse (${m.grainSize}/10)`,
+        de: `Deutlich sichtbares Korn (${m.grainSize}/10)`,
+        es: `Grano claramente visible (${m.grainSize}/10)`,
       });
     }
   } else if (prefs.texture === 'raw_gritty') {
-    if (m.grainSize >= 4) {
+    if (m.grainSize >= 7) {
       score += 2;
       pros.push({
-        en: 'Raw, pronounced grain character',
-        hu: 'Nyers, határozott szemcsekarakter',
-        de: 'Rohes, ausgeprägtes Korn',
-        es: 'Grano crudo y pronunciado',
+        en: `Raw, pronounced grain character (${m.grainSize}/10)`,
+        hu: `Nyers, határozott szemcsekarakter (${m.grainSize}/10)`,
+        de: `Rohes, ausgeprägtes Korn (${m.grainSize}/10)`,
+        es: `Grano crudo y pronunciado (${m.grainSize}/10)`,
       });
-    } else if (m.grainSize <= 1) {
+    } else if (m.grainSize <= 2) {
       score -= 2;
       cons.push({
-        en: 'Almost grainless, clean look',
-        hu: 'Szinte szemcsementes, tiszta rajzolat',
-        de: 'Nahezu kornloser, sauberer Look',
-        es: 'Aspecto casi sin grano y muy limpio',
+        en: `Almost grainless, clean look (${m.grainSize}/10)`,
+        hu: `Szinte szemcsementes, tiszta rajzolat (${m.grainSize}/10)`,
+        de: `Nahezu kornloser, sauberer Look (${m.grainSize}/10)`,
+        es: `Aspecto casi sin grano y muy limpio (${m.grainSize}/10)`,
       });
     }
   }
@@ -261,13 +265,13 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: 'Experimenteller, unberechenbarer Lo-Fi-Film',
         es: 'Película lo-fi experimental e impredecible',
       });
-    } else if (m.latitude >= 4) {
+    } else if (m.latitude >= 7) {
       score += 1;
       pros.push({
-        en: 'Reliable emulsion with wide Latitude',
-        hu: 'Megbízható emulzió széles Latitude-dal',
-        de: 'Zuverlässige Emulsion mit hoher Latitude',
-        es: 'Emulsión fiable con amplia Latitude',
+        en: `Reliable emulsion with wide Latitude (${film.datasheet.latitudeEv})`,
+        hu: `Megbízható emulzió széles Latitude-dal (${film.datasheet.latitudeEv})`,
+        de: `Zuverlässige Emulsion mit hoher Latitude (${film.datasheet.latitudeEv})`,
+        es: `Emulsión fiable con amplia Latitude (${film.datasheet.latitudeEv})`,
       });
     }
   } else if (prefs.qualityFloor === 'open_experimental') {
@@ -284,7 +288,7 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
 
   // Primary lighting
   if (prefs.lighting === 'mixed') {
-    if (film.iso >= 250 && film.iso <= 800 && m.latitude >= 4) {
+    if (film.iso >= 250 && film.iso <= 800 && m.latitude >= 7) {
       score += 2;
       pros.push({
         en: `Flexible ISO ${film.iso} for indoor + outdoor`,
@@ -292,21 +296,25 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
         de: `Flexibel bei ISO ${film.iso} für innen & außen`,
         es: `ISO ${film.iso} versátil para interior y exterior`,
       });
-    } else if (film.iso <= 100 || m.latitude <= 2) {
+    } else if (film.iso <= 100 || m.latitude <= 4) {
       score -= 1;
       cons.push({
-        en: film.iso <= 100
-          ? `Slow ISO ${film.iso} limits indoor handheld use`
-          : `Narrow Latitude (${m.latitude}/5) in mixed light`,
-        hu: film.iso <= 100
-          ? `Lassú ISO ${film.iso} gyenge beltéri fényben`
-          : `Szűk Latitude (${m.latitude}/5) vegyes fényben`,
-        de: film.iso <= 100
-          ? `Langsame ISO ${film.iso} begrenzt Innenaufnahmen`
-          : `Enge Latitude (${m.latitude}/5) bei Mischlicht`,
-        es: film.iso <= 100
-          ? `ISO ${film.iso} lenta para interior sin trípode`
-          : `Latitude estrecha (${m.latitude}/5) en luz mixta`,
+        en:
+          film.iso <= 100
+            ? `Slow ISO ${film.iso} limits indoor handheld use`
+            : `Narrow Latitude (${m.latitude}/10) in mixed light`,
+        hu:
+          film.iso <= 100
+            ? `Lassú ISO ${film.iso} gyenge beltéri fényben`
+            : `Szűk Latitude (${m.latitude}/10) vegyes fényben`,
+        de:
+          film.iso <= 100
+            ? `Langsame ISO ${film.iso} begrenzt Innenaufnahmen`
+            : `Enge Latitude (${m.latitude}/10) bei Mischlicht`,
+        es:
+          film.iso <= 100
+            ? `ISO ${film.iso} lenta para interior sin trípode`
+            : `Latitude estrecha (${m.latitude}/10) en luz mixta`,
       });
     }
   } else if (prefs.lighting === 'bright_daylight') {
@@ -328,21 +336,28 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
       });
     }
   } else if (prefs.lighting === 'low_light') {
-    if (film.iso >= 500 || (film.iso >= 400 && t.goodPushability)) {
+    if (
+      film.iso >= 500 ||
+      (film.iso >= 400 && (t.goodPushability || film.datasheet.pushMaxStops >= 2))
+    ) {
       score += 2;
       pros.push({
-        en: film.iso >= 800
-          ? `Fast ISO ${film.iso} for dim available light`
-          : `Good low-light Push / Pull capability`,
-        hu: film.iso >= 800
-          ? `Gyors ISO ${film.iso} gyenge fényhez`
-          : `Jó Push / Pull tűrés gyenge fényhez`,
-        de: film.iso >= 800
-          ? `Schnelle ISO ${film.iso} für wenig Licht`
-          : `Starke Push / Pull Eignung im Dämmerlicht`,
-        es: film.iso >= 800
-          ? `ISO ${film.iso} rápida para poca luz`
-          : `Buen Push / Pull para baja luz`,
+        en:
+          film.iso >= 800
+            ? `Fast ISO ${film.iso} for dim available light`
+            : `Good low-light Push / Pull (${film.datasheet.pushMaxLabel})`,
+        hu:
+          film.iso >= 800
+            ? `Gyors ISO ${film.iso} gyenge fényhez`
+            : `Jó Push / Pull tűrés gyenge fényhez (${film.datasheet.pushMaxLabel})`,
+        de:
+          film.iso >= 800
+            ? `Schnelle ISO ${film.iso} für wenig Licht`
+            : `Starke Push / Pull Eignung (${film.datasheet.pushMaxLabel})`,
+        es:
+          film.iso >= 800
+            ? `ISO ${film.iso} rápida para poca luz`
+            : `Buen Push / Pull para baja luz (${film.datasheet.pushMaxLabel})`,
       });
     } else if (film.iso <= 160) {
       score -= 3;
@@ -355,7 +370,6 @@ export function evaluateFilmFit(film: FilmStock, prefs: UserPreferences): FilmFi
     }
   }
 
-  // Deduplicate keeping top 3 pros/cons for crisp scanability
   let tier: FitTier = 'mixed';
   if (score >= 3 && cons.length === 0) {
     tier = 'strong';

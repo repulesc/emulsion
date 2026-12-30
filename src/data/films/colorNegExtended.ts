@@ -1,6 +1,6 @@
-import type { FilmStock } from '../../types/film';
+import type { RawFilmStock } from '../../types/film';
 
-export const COLOR_NEG_EXTENDED_FILMS: FilmStock[] = [
+export const COLOR_NEG_EXTENDED_FILMS: RawFilmStock[] = [
   {
     id: 'kodak-pro-image-100',
     brand: 'Kodak',
